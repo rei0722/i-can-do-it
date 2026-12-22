@@ -35,6 +35,7 @@ function renderRoutines(keepList) {
     : !left.length ? `今日のルーティンを全部クリアしました！ 明日また${routines.length}個もどってきます。`
     : `あと${left.length}個。できたら横にスライドしてクリア。押すと直せます。`;
   $('rstatus').classList.toggle('all', routines.length > 0 && !left.length);
+  recordDay(done.length, routines.length);
   $('rdone').hidden = !done.length;
   $('rchips').replaceChildren(...done.map(r => {
     const b = document.createElement('button');

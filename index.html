@@ -96,6 +96,22 @@
   #rfile { padding: 8px; }
   #rextra { display: flex; justify-content: space-between; margin-top: 8px; }
   #rnoimg, #rextra button { text-decoration: underline; color: var(--sub); }
+  #chart { margin-top: 28px; padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+  .chead { display: flex; align-items: center; justify-content: space-between; }
+  .chead h2 { margin: 0; font-size: 18px; }
+  .cspan button { font-size: 14px; color: var(--sub); }
+  .cspan [aria-pressed=true] { color: var(--ink); font-weight: 800; text-decoration: underline 3px var(--main); text-underline-offset: 6px; }
+  .csum { margin: 4px 0 18px; font-size: 14px; color: var(--sub); }
+  .csum b { font-size: 20px; color: var(--ink); }
+  .plot { display: flex; gap: 8px; height: 164px; }
+  .axis { flex: none; display: flex; flex-direction: column; justify-content: space-between; height: 158px; margin: -9px 0; font-size: 12px; line-height: 18px; text-align: right; color: var(--sub); }
+  #bars { flex: 1; min-width: 0; display: flex; height: 140px; background: linear-gradient(var(--line), var(--line)) 0 0 / 100% 1px no-repeat, linear-gradient(var(--line), var(--line)) 0 50% / 100% 1px no-repeat, linear-gradient(var(--line), var(--line)) 0 100% / 100% 1px no-repeat; }
+  #bars button { position: relative; flex: 1; min-width: 0; height: 100%; padding: 0 1px; border-radius: 4px; display: flex; align-items: flex-end; justify-content: center; }
+  #bars i { width: 100%; max-width: 24px; border-radius: 4px 4px 0 0; background: var(--main); opacity: .72; }
+  #bars .on i { opacity: 1; }
+  #bars .on { background: rgb(255 255 255 / .1); }
+  #bars span { position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); font-size: 12px; line-height: 18px; white-space: nowrap; color: var(--sub); }
+  #cread { margin: 10px 0 0; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
   #tform { display: flex; gap: 8px; }
   #tform input { flex: 1; min-width: 0; min-height: 52px; padding: 0 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
   #tform .add { width: auto; padding: 0 20px; }
@@ -125,6 +141,18 @@
     <ol id="rlist"></ol>
     <button class="add" type="button" id="radd">ルーティンを追加</button>
     <div id="rdone"><p>今日クリアした物（押すと元に戻ります）</p><div id="rchips"></div></div>
+    <section id="chart" aria-labelledby="ctitle">
+      <div class="chead">
+        <h2 id="ctitle">毎日の達成度</h2>
+        <div class="cspan"><button type="button" id="c7">7日</button><button type="button" id="c30">30日</button></div>
+      </div>
+      <p class="csum">平均 <b id="caverage"></b>　全部できた日 <b id="cperfect"></b></p>
+      <div class="plot">
+        <div class="axis" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
+        <div id="bars"></div>
+      </div>
+      <p id="cread" aria-live="polite"></p>
+    </section>
   </section>
   <section id="tasks" aria-label="ToDoリスト">
     <form id="tform">
@@ -356,6 +384,7 @@ setInterval(() => { drawNow(); newDay(); }, 60000);
 render();
 </script>
 <script src="todo.js"></script>
+<script src="chart.js"></script>
 <script src="routine.js"></script>
 </body>
 </html>
