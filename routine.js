@@ -137,15 +137,16 @@ $('rdel').onclick = () => {
   saveRoutines(routines.filter(x => x !== editingR));
 };
 
+const TABS = ['routine', 'tasks', 'plan'];
 function showTab(id) {
-  for (const t of ['routine', 'plan']) {
+  for (const t of TABS) {
     $(t).hidden = t !== id;
     $('tab-' + t).setAttribute('aria-pressed', t === id);
   }
   try { localStorage.setItem('jikanwari-tab', id); } catch {}
 }
-for (const t of ['routine', 'plan']) $('tab-' + t).onclick = () => showTab(t);
+for (const t of TABS) $('tab-' + t).onclick = () => showTab(t);
 let tab = null;
 try { tab = localStorage.getItem('jikanwari-tab'); } catch {}
-showTab(tab === 'plan' ? 'plan' : 'routine');
+showTab(TABS.includes(tab) ? tab : 'routine');
 renderRoutines();

@@ -73,8 +73,8 @@
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .buttons { display: flex; gap: 8px; }
   .buttons .add { width: auto; flex: 1; }
-  .tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 12px; border: 1px solid var(--line); border-radius: 16px; background: rgb(8 18 38 / .86); }
-  .tabs button { border-radius: 12px; font-weight: 700; }
+  .tabs { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin-bottom: 12px; border: 1px solid var(--line); border-radius: 16px; background: rgb(8 18 38 / .86); }
+  .tabs button { padding: 0 4px; border-radius: 12px; white-space: nowrap; font-weight: 700; }
   .tabs [aria-pressed=true] { background: linear-gradient(#ffe27a, #ffb640); color: #1d1304; }
   #rstatus { margin: 14px 4px; color: var(--sub); }
   #rstatus.all { font-size: 20px; font-weight: 800; color: var(--main); }
@@ -96,6 +96,18 @@
   #rfile { padding: 8px; }
   #rextra { display: flex; justify-content: space-between; margin-top: 8px; }
   #rnoimg, #rextra button { text-decoration: underline; color: var(--sub); }
+  #tform { display: flex; gap: 8px; }
+  #tform input { flex: 1; min-width: 0; min-height: 52px; padding: 0 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+  #tform .add { width: auto; padding: 0 20px; }
+  #tstatus { margin: 14px 4px; color: var(--sub); }
+  #tlist { list-style: none; margin: 0; padding: 0; }
+  #tlist li { display: flex; align-items: center; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+  #tlist label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 12px 0 12px 14px; cursor: pointer; }
+  #tlist span { min-width: 0; overflow-wrap: anywhere; }
+  #tlist input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--main); }
+  #tlist :checked + span { color: var(--sub); font-weight: 400; text-decoration: line-through; }
+  #tlist button { color: var(--sub); font-size: 20px; }
+  #tclear { color: var(--sub); text-decoration: underline; }
   @media (prefers-reduced-motion: reduce) { .card, #rlist li { transition: none; } }
 </style>
 </head>
@@ -105,6 +117,7 @@
   <h1 class="art" role="img" aria-label="I can do it"></h1>
   <div class="tabs">
     <button type="button" id="tab-routine">ルーティン</button>
+    <button type="button" id="tab-tasks">ToDo</button>
     <button type="button" id="tab-plan">1日のプラン</button>
   </div>
   <section id="routine" aria-label="毎日のルーティン">
@@ -112,6 +125,15 @@
     <ol id="rlist"></ol>
     <button class="add" type="button" id="radd">ルーティンを追加</button>
     <div id="rdone"><p>今日クリアした物（押すと元に戻ります）</p><div id="rchips"></div></div>
+  </section>
+  <section id="tasks" aria-label="ToDoリスト">
+    <form id="tform">
+      <input id="tnew" maxlength="200" aria-label="新しいToDo" placeholder="新しいToDo" enterkeyhint="done">
+      <button class="add">追加</button>
+    </form>
+    <p id="tstatus" role="status"></p>
+    <ul id="tlist"></ul>
+    <button id="tclear" type="button">終わった物を全部消す</button>
   </section>
   <section id="plan" aria-label="1日のプラン">
   <form id="form">
@@ -333,6 +355,7 @@ document.addEventListener('visibilitychange', newDay);
 setInterval(() => { drawNow(); newDay(); }, 60000);
 render();
 </script>
+<script src="todo.js"></script>
 <script src="routine.js"></script>
 </body>
 </html>
