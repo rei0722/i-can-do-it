@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I can do it</title>
+<meta name="theme-color" content="#07152b">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #07152b;
+    --card: rgb(8 18 38 / .72);
+    --ink: #f4f7fb;
+    --sub: #c3cede;
+    --line: rgb(255 255 255 / .2);
+    --main: #ffd35c;
+    --warn: #ffb199;
+    --sky: linear-gradient(#6fc0f7, #bfe0f6 32%, #ffc9ae 56%, #ffd766 80%, #ffb84d);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 "Avenir Next", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif; }
+  body::before { content: ""; position: fixed; inset: -60px; z-index: -1; background: url(hero.jpg) center / cover; filter: blur(36px) brightness(.5); }
+  main { max-width: 600px; margin: auto; padding: 0 16px 64px; }
+  .quote { margin: 0; padding: max(24px, env(safe-area-inset-top)) 8px 0; text-align: center; position: relative; z-index: 1; }
+  .quote p { margin: 0; font-size: clamp(19px, 5.4vw, 25px); font-weight: 800; line-height: 1.55; text-wrap: balance; word-break: auto-phrase; }
+  .quote footer { margin-top: 6px; font-size: 13px; color: var(--sub); }
+  .art { margin: -8px -16px -72px; aspect-ratio: 941 / 1000; background: url(hero.jpg) 0 36% / 100% auto;
+    mask: linear-gradient(transparent, #000 10%, #000 72%, transparent); }
+  @media (min-width: 640px) {
+    .art { mask: linear-gradient(transparent, #000 10%, #000 72%, transparent), linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-composite: intersect; }
+  }
+  form#form { position: relative; padding: 18px 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); }
+  h2 { font-size: 22px; margin: 32px 0 0; }
+  label { font-weight: 600; }
+  input, textarea, button { font: inherit; color: inherit; }
+  textarea { display: block; width: 100%; margin: 6px 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: rgb(0 0 0 / .3); resize: vertical; }
+  ::placeholder { color: #93a3bb; opacity: 1; }
+  .hint { margin: 0 0 12px; font-size: 14px; color: var(--sub); }
+  button { min-height: 44px; min-width: 44px; padding: 0 10px; border: 0; border-radius: 8px; background: none; cursor: pointer; }
+  .add { width: 100%; min-height: 52px; background: linear-gradient(#ffe27a, #ffb640); color: #1d1304; font-weight: 800; border-radius: 14px; }
+  :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .settings { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin: 8px 0; font-size: 15px; }
+  .settings label { font-weight: 400; display: flex; align-items: center; gap: 6px; min-height: 44px; }
+  .settings input[type=time] { min-height: 40px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+  #status { margin: 0 0 12px; color: var(--sub); }
+  #status.warn { color: var(--warn); font-weight: 600; }
+  .grid { position: relative; margin: 12px 0 8px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+  .hour { position: absolute; left: 0; right: 0; height: calc(60px * var(--px)); border-top: 1px solid rgb(255 255 255 / .34); margin-left: 52px;
+    background: repeating-linear-gradient(transparent 0 calc(15px * var(--px) - 1px), rgb(255 255 255 / .1) 0 calc(15px * var(--px))); }
+  .hour span { position: absolute; right: calc(100% + 8px); top: -11px; font-size: 13px; color: var(--sub); font-variant-numeric: tabular-nums; }
+  #events { position: absolute; inset: 0 0 0 56px; }
+  .event { position: absolute; min-height: 0; min-width: 0; padding: 0 8px; border: 1px solid var(--bg); border-radius: 10px; background: var(--sky) 0 0 / 100% var(--h) no-repeat; color: #0a1830;
+    font-size: 14px; line-height: 18px; text-align: left; overflow: hidden; display: flex; flex-wrap: wrap; align-content: flex-start; column-gap: 8px; cursor: grab; }
+  .event b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .event .why { display: none; width: 100%; }
+  .event.roomy .why { display: block; }
+  .event.tall { padding-top: 5px; }
+  .event.short { flex-wrap: nowrap; }
+  .event.short b { flex-shrink: 0; }
+  .event.short span { white-space: nowrap; }
+  .event.drag { z-index: 2; cursor: grabbing; box-shadow: 0 4px 14px #0006; }
+  .handle { position: absolute; left: 0; right: 0; bottom: 0; height: min(10px, 35%); cursor: ns-resize; touch-action: none; }
+  #now { position: absolute; left: 48px; right: 0; border-top: 3px solid #ff4d2e; z-index: 1; pointer-events: none; }
+  #clear { color: var(--sub); text-decoration: underline; }
+  dialog { width: min(360px, calc(100% - 32px)); border: 0; border-radius: 14px; padding: 20px; background: #0f2140; color: var(--ink); }
+  dialog::backdrop { background: #0007; }
+  dialog label { display: block; margin-bottom: 12px; }
+  dialog input { display: block; width: 100%; min-height: 44px; margin-top: 4px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-weight: 400; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .buttons { display: flex; gap: 8px; }
+  .buttons .add { width: auto; flex: 1; }
+  .tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 12px; border: 1px solid var(--line); border-radius: 16px; background: rgb(8 18 38 / .86); }
+  .tabs button { border-radius: 12px; font-weight: 700; }
+  .tabs [aria-pressed=true] { background: linear-gradient(#ffe27a, #ffb640); color: #1d1304; }
+  #rstatus { margin: 14px 4px; color: var(--sub); }
+  #rstatus.all { font-size: 20px; font-weight: 800; color: var(--main); }
+  #rlist { list-style: none; margin: 0; padding: 0; }
+  #rlist li { position: relative; height: 164px; padding-bottom: 12px; overflow: hidden; border-radius: 18px; transition: height .2s .16s, padding .2s .16s; }
+  #rlist li::before { content: "✓ クリア"; position: absolute; inset: 0 0 12px; display: none; align-items: center; padding: 0 24px; border-radius: 18px; background: linear-gradient(#ffe27a, #ffb640); color: #1d1304; font-size: 20px; font-weight: 800; }
+  #rlist li.right::before { display: flex; }
+  #rlist li.left::before { display: flex; justify-content: flex-end; }
+  #rlist li.gone { height: 0 !important; padding: 0; }
+  .card { position: relative; display: block; width: 100%; height: 152px; padding: 0; overflow: hidden; border-radius: 18px; background: var(--sky); touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: transform .2s ease-out; }
+  .card:focus-visible { outline-offset: -4px; }
+  .card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .card b { position: absolute; left: 0; right: 0; bottom: 0; padding: 36px 16px 12px; text-align: left; font-size: 21px; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; color: #fff; background: linear-gradient(transparent, rgb(4 10 24 / .85)); }
+  #rdone { margin: 20px 4px 0; }
+  #rdone p { margin: 0 0 6px; font-size: 14px; color: var(--sub); }
+  #rchips { display: flex; flex-wrap: wrap; gap: 8px; }
+  #rchips button { max-width: 100%; padding: 0 14px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); overflow-wrap: anywhere; }
+  #rpreview { display: block; width: 100%; height: 140px; object-fit: cover; border-radius: 12px; }
+  #rfile { padding: 8px; }
+  #rextra { display: flex; justify-content: space-between; margin-top: 8px; }
+  #rnoimg, #rextra button { text-decoration: underline; color: var(--sub); }
+  @media (prefers-reduced-motion: reduce) { .card, #rlist li { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <blockquote class="quote"><p id="quote"></p><footer id="source"></footer></blockquote>
+  <h1 class="art" role="img" aria-label="I can do it"></h1>
+  <div class="tabs">
+    <button type="button" id="tab-routine">ルーティン</button>
+    <button type="button" id="tab-plan">1日のプラン</button>
+  </div>
+  <section id="routine" aria-label="毎日のルーティン">
+    <p id="rstatus" role="status"></p>
+    <ol id="rlist"></ol>
+    <button class="add" type="button" id="radd">ルーティンを追加</button>
+    <div id="rdone"><p>今日クリアした物（押すと元に戻ります）</p><div id="rchips"></div></div>
+  </section>
+  <section id="plan" aria-label="1日のプラン">
+  <form id="form">
+    <label for="todo">今日やる事（1行に1つ）</label>
+    <textarea id="todo" rows="5" aria-describedby="hint" placeholder="英語&#10;14:00 歯医者 45分&#10;買い物&#10;18時までにレポート 1時間&#10;筋トレ"></textarea>
+    <p class="hint" id="hint">やる事だけで大丈夫です。時刻、長さ、「18時までに」、「夜に」も書けます。</p>
+    <div class="settings">
+      <label>始まり <input type="time" id="start" required></label>
+      <label>終わり <input type="time" id="end" required></label>
+    </div>
+    <button class="add">1日のプランを考える</button>
+  </form>
+  <h2 id="title"></h2>
+  <p id="status" role="status"></p>
+  <p class="hint" id="how">予定は、つかんで動かすと時刻、下の端を引くと長さが変わります（スマホは長押しして動かす）。押すと細かく直せます。空いた所を押すと追加できます。</p>
+  <div class="grid" id="grid"><div id="hours"></div><div id="events"></div><div id="now"></div></div>
+  <button id="clear" type="button" hidden>全部消す</button>
+  </section>
+</main>
+<dialog id="reditor" aria-label="ルーティンを作る・直す">
+  <form id="redit">
+    <label>名前 <input id="rname" maxlength="40" required placeholder="朝の筋トレ"></label>
+    <label>画像（なくても作れます） <input type="file" id="rfile" accept="image/*"></label>
+    <img id="rpreview" alt="選んだ画像">
+    <button type="button" id="rnoimg">画像を外す</button>
+    <div class="buttons">
+      <button class="add" id="rsave">保存</button>
+      <button type="button" id="rcancel">やめる</button>
+    </div>
+    <div id="rextra">
+      <button type="button" id="rclear">今日はクリアにする</button>
+      <button type="button" id="rdel">消す</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="editor" aria-label="予定を直す">
+  <form method="dialog" id="edit">
+    <label>名前 <input id="name" required></label>
+    <div class="two">
+      <label>始まる時刻 <input type="time" id="at" required></label>
+      <label>長さ（分） <input type="number" id="min" min="5" max="1440" inputmode="numeric" required></label>
+    </div>
+    <div class="buttons">
+      <button class="add">保存</button>
+      <button type="button" id="del">消す</button>
+      <button type="button" id="cancel">やめる</button>
+    </div>
+  </form>
+</dialog>
+<script src="quotes.js"></script>
+<script src="schedule.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const KEY = 'jikanwari';
+const PX = 2; // 1分の高さ。1時間 = 120px
+const SNAP = 5;
+const hhmm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const toMin = v => +v.slice(0, 2) * 60 + +v.slice(3);
+const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const nextFive = () => Math.ceil(nowMin() / 5) * 5;
+const today = new Date();
+document.documentElement.style.setProperty('--px', PX);
+$('title').textContent = today.toLocaleDateString('ja-JP', { month: 'long', day: 'numeric', weekday: 'short' }) + 'のプラン';
+[$('quote').textContent, $('source').textContent] = quoteOf(today);
+
+let state = { items: [], end: 1320, text: '', edited: false };
+try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
+if (state.date !== today.toDateString()) {
+  state.date = today.toDateString();
+  state.edited = false;
+  if (state.items.length) $('status').textContent = '前に作ったプランです。今日のぶんを考え直せます。';
+  state.start = nowMin() >= 300 && nowMin() < 1200 ? nextFive() : 540; // 夜中に開いたら朝9時から
+}
+for (const t of state.items) t.at ??= state.start; // 最初の版で保存した予定には時刻がない
+$('todo').value = state.text;
+
+let top0 = 0, dragging = false, justDragged = false, editing = null;
+
+function setBox(btn, t) {
+  btn.style.top = (t.at - top0) * PX + 'px';
+  btn.style.height = Math.max(t.min, 10) * PX + 'px';
+  btn.classList.toggle('tall', t.min >= 25);
+  btn.classList.toggle('short', t.min < 20);
+  btn.classList.toggle('roomy', t.min >= 40);
+  btn.style.backgroundPositionY = -(t.at - top0) * PX + 'px';
+  btn.children[1].textContent = `${hhmm(t.at)}〜${hhmm(t.at + t.min)}`;
+}
+
+function drawNow() {
+  const y = (nowMin() - top0) * PX;
+  $('now').style.top = y + 'px';
+  $('now').hidden = y < 0 || y > $('grid').offsetHeight;
+}
+
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+
+function render() {
+  save();
+  $('start').value = hhmm(state.start);
+  $('end').value = hhmm(state.end % 1440);
+  for (const id of ['title', 'how', 'grid', 'clear']) $(id).hidden = !state.items.length;
+  top0 = Math.floor(Math.min(state.start, ...state.items.map(t => t.at)) / 60) * 60;
+  const bottom = Math.ceil(Math.max(state.end, top0 + 60, ...state.items.map(t => t.at + t.min)) / 60) * 60;
+  $('grid').style.height = (bottom - top0) * PX + 'px';
+  $('grid').style.setProperty('--h', (bottom - top0) * PX + 'px');
+  const hours = [];
+  for (let m = top0; m < bottom; m += 60) {
+    const h = document.createElement('div'), label = document.createElement('span');
+    h.className = 'hour';
+    h.style.top = (m - top0) * PX + 'px';
+    label.textContent = hhmm(m);
+    h.append(label);
+    hours.push(h);
+  }
+  $('hours').replaceChildren(...hours);
+  $('events').replaceChildren(...columns(state.items).map(({ item, col, cols }) => {
+    const btn = document.createElement('button'), handle = document.createElement('span'), name = document.createElement('b'), why = document.createElement('span');
+    btn.type = 'button';
+    btn.className = 'event';
+    btn.item = item;
+    name.textContent = item.name;
+    handle.className = 'handle';
+    why.className = 'why';
+    why.textContent = item.why ?? '';
+    btn.append(name, document.createElement('span'), why, handle);
+    btn.style.left = col / cols * 100 + '%';
+    btn.style.width = 100 / cols + '%';
+    btn.onpointerdown = e => startDrag(e, btn, item);
+    setBox(btn, item);
+    return btn;
+  }));
+  drawNow();
+}
+
+function startDrag(e, btn, t) {
+  if (e.button || dragging) return;
+  const resize = e.target.className === 'handle', y0 = e.pageY, { at, min } = t;
+  let moved = false;
+  const begin = () => { dragging = true; btn.classList.add('drag'); };
+  // 指では長押しで動かす。すぐ動かしたときは画面のスクロールにする
+  const timer = e.pointerType === 'mouse' || resize ? begin() : setTimeout(begin, 350);
+  btn.setPointerCapture(e.pointerId);
+  btn.onpointermove = ev => {
+    const dy = ev.pageY - y0;
+    if (!dragging) { if (Math.abs(dy) > 8) clearTimeout(timer); return; }
+    const d = Math.round(dy / PX / SNAP) * SNAP;
+    if (d) moved = true;
+    if (resize) t.min = Math.max(SNAP, Math.min(1440 - at, min + d));
+    else t.at = Math.max(top0, Math.min(1440 - min, at + d));
+    setBox(btn, t);
+  };
+  const finish = cancelled => {
+    clearTimeout(timer);
+    dragging = false;
+    btn.classList.remove('drag');
+    btn.onpointermove = btn.onpointerup = btn.onpointercancel = null;
+    if (cancelled) Object.assign(t, { at, min });
+    if (!moved) return;
+    if (!cancelled) state.edited = true;
+    justDragged = true; // 離した直後の click で編集画面を開かない
+    setTimeout(() => { justDragged = false; }, 50);
+    render();
+  };
+  btn.onpointerup = () => finish(false);
+  btn.onpointercancel = () => finish(true);
+}
+$('grid').addEventListener('touchmove', e => { if (dragging) e.preventDefault(); }, { passive: false });
+$('grid').oncontextmenu = e => e.preventDefault();
+
+function openEditor(t) {
+  editing = t;
+  $('name').value = t.name;
+  $('at').value = hhmm(t.at);
+  $('min').value = t.min;
+  $('del').hidden = !state.items.includes(t);
+  $('editor').showModal();
+}
+$('grid').onclick = e => {
+  if (justDragged) return;
+  const btn = e.target.closest('.event');
+  if (btn) return openEditor(btn.item);
+  const m = top0 + Math.floor((e.clientY - $('grid').getBoundingClientRect().top) / PX / 15) * 15;
+  openEditor({ name: '', min: Math.min(DEFAULT_MIN, 1440 - m), at: m });
+};
+$('edit').onsubmit = () => {
+  const at = toMin($('at').value);
+  Object.assign(editing, { name: $('name').value.trim() || '予定', at, min: Math.min(+$('min').value, 1440 - at) });
+  if (!state.items.includes(editing)) state.items.push(editing);
+  state.edited = true;
+  render();
+};
+$('del').onclick = () => { state.items = state.items.filter(t => t !== editing); state.edited = true; $('editor').close(); render(); };
+$('cancel').onclick = () => $('editor').close();
+
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const tasks = $('todo').value.split(/[\n、。]/).map(parseLine).filter(Boolean);
+  if (!tasks.length) return $('todo').focus();
+  if (state.edited && !confirm('自分で直した所は消えます。プランを考え直しますか？')) return;
+  // 日中に考えるときは、もう過ぎた時刻に入れない
+  const from = nowMin() > state.start && nowMin() < 1200 ? nextFive() : state.start;
+  const { items, left } = planDay(tasks, from, state.end);
+  state.items = items;
+  state.edited = false;
+  $('status').className = left.length ? 'warn' : '';
+  $('status').textContent = left.length
+    ? `${hhmm(state.end)}までに入らなかった事：${left.map(t => t.name).join('、')}。長さを短くするか、終わりを遅くしてください。`
+    : `${hhmm(from)}から${hhmm(state.end)}までのプランを考えました。`;
+  render();
+  $('title').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+};
+$('todo').oninput = () => { state.text = $('todo').value; save(); };
+$('todo').onkeydown = e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) $('form').requestSubmit(); };
+for (const id of ['start', 'end']) $(id).onchange = e => { if (e.target.value) state[id] = toMin(e.target.value) || (id === 'end' ? 1440 : 0); render(); };
+$('clear').onclick = () => { if (confirm('予定を全部消しますか？')) { state.items = []; state.edited = false; $('status').textContent = ''; render(); } };
+// 日付が変わったら、名言・日付・ルーティンを新しくする
+const newDay = () => { if (!document.hidden && !document.querySelector('dialog[open]') && new Date().toDateString() !== today.toDateString()) location.reload(); };
+document.addEventListener('visibilitychange', newDay);
+setInterval(() => { drawNow(); newDay(); }, 60000);
+render();
+</script>
+<script src="routine.js"></script>
+</body>
+</html>
