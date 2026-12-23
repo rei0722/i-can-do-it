@@ -16,10 +16,36 @@ function saveRoutines(next, keepList) {
 const setDone = (r, done, keepList) => saveRoutines(routines.map(x => x === r ? { ...x, done } : x), keepList);
 const clearRoutine = (r, keepList) => setDone(r, new Date().toDateString(), keepList);
 
+let sorting = false;
+function moveRoutine(i, d) {
+  const next = [...routines];
+  [next[i], next[i + d]] = [next[i + d], next[i]];
+  if (!saveRoutines(next)) return;
+  const row = $('rlist').children[i + d], same = row.querySelector(d < 0 ? '.up' : '.down');
+  (same.disabled ? row.querySelector('button:enabled') : same).focus();
+}
+// 並べ替え中の1行。今日クリアした物も出して、全体の順番を変える
+function sortRow(r, i) {
+  const li = document.createElement('li'), name = document.createElement('b');
+  li.className = 'sort';
+  li.append(r.img ? Object.assign(new Image(), { src: r.img, alt: '' }) : document.createElement('i'));
+  name.textContent = r.name;
+  li.append(name);
+  for (const [cls, mark, d, word] of [['up', '↑', -1, '上'], ['down', '↓', 1, '下']]) {
+    const b = Object.assign(document.createElement('button'), { type: 'button', className: cls, textContent: mark, disabled: !routines[i + d], onclick: () => moveRoutine(i, d) });
+    b.setAttribute('aria-label', `${r.name}を${word}へ`);
+    li.append(b);
+  }
+  return li;
+}
+$('rsort').onclick = () => { sorting = !sorting; renderRoutines(); };
+
 function renderRoutines(keepList) {
   const day = new Date().toDateString();
   const left = routines.filter(r => r.done !== day), done = routines.filter(r => r.done === day);
-  if (!keepList) $('rlist').replaceChildren(...left.map(r => {
+  if (routines.length < 2) sorting = false;
+  if (sorting) $('rlist').replaceChildren(...routines.map(sortRow));
+  else if (!keepList) $('rlist').replaceChildren(...left.map(r => {
     const li = document.createElement('li'), card = document.createElement('button'), name = document.createElement('b');
     card.type = 'button';
     card.className = 'card';
@@ -34,9 +60,13 @@ function renderRoutines(keepList) {
   $('rstatus').textContent = !routines.length ? '毎日続けたい事を、名前と画像で追加してください。'
     : !left.length ? `今日のルーティンを全部クリアしました！ 明日また${routines.length}個もどってきます。`
     : `あと${left.length}個。できたら横にスライドしてクリア。押すと直せます。`;
-  $('rstatus').classList.toggle('all', routines.length > 0 && !left.length);
+  if (sorting) $('rstatus').textContent = '↑↓で順番を変えます。終わったら「完了」を押してください。';
+  $('rstatus').classList.toggle('all', !sorting && routines.length > 0 && !left.length);
+  $('rsort').hidden = routines.length < 2;
+  $('rsort').textContent = sorting ? '完了' : '順番を変える';
+  $('radd').hidden = sorting;
   recordDay(done.length, routines.length);
-  $('rdone').hidden = !done.length;
+  $('rdone').hidden = sorting || !done.length;
   $('rchips').replaceChildren(...done.map(r => {
     const b = document.createElement('button');
     b.type = 'button';
